@@ -1,0 +1,15 @@
+{
+  "name": "model-residency-console",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "推理进程的模型驻留/卸载控制台：单飞加载、引用计数保护、LRU 回收、原子发布",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}

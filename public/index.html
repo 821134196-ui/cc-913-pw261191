@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>模型驻留控制台</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot" id="conn-dot"></span>
+    <h1>模型驻留控制台</h1>
+    <span class="sub">推理进程 · 单飞加载 / 引用计数 / LRU 回收 / 原子发布</span>
+  </div>
+  <div class="capacity">
+    <label for="capacity">驻留容量</label>
+    <input id="capacity" type="number" min="1" max="8" step="1" value="2" />
+    <button id="capacity-apply" class="btn ghost">应用</button>
+    <span class="hint" id="capacity-hint"></span>
+  </div>
+</header>
+
+<main>
+  <section class="panel stats-panel">
+    <div class="stat"><span class="num" id="s-reads">0</span><span class="lbl">真实磁盘读取</span></div>
+    <div class="stat"><span class="num" id="s-loads">0</span><span class="lbl">加载完成</span></div>
+    <div class="stat"><span class="num" id="s-hits">0</span><span class="lbl">命中驻留</span></div>
+    <div class="stat"><span class="num" id="s-coalesced">0</span><span class="lbl">并发合并</span></div>
+    <div class="stat"><span class="num" id="s-evict">0</span><span class="lbl">淘汰</span></div>
+    <div class="stat warn"><span class="num" id="s-pressure">0</span><span class="lbl">容量拒绝</span></div>
+    <div class="stat"><span class="num" id="s-resident">0</span><span class="lbl">驻留中</span></div>
+    <div class="stat"><span class="num" id="s-loading">0</span><span class="lbl">加载中</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>版本与驻留帧</h2>
+      <p class="muted">同一版本首次加载只允许一次真实读取；被租约持有的帧不会被回收。</p>
+      <div id="versions" class="version-list"></div>
+
+      <h3>发布新版本</h3>
+      <form id="publish-form" class="form">
+        <div class="row">
+          <label>版本名 <input name="version" placeholder="v3" required pattern="[A-Za-z0-9][A-Za-z0-9._-]*" /></label>
+          <label>标签 <input name="label" placeholder="可选" /></label>
+        </div>
+        <div class="row">
+          <label>隐藏维 <input name="hidden" type="number" min="1" max="64" value="32" /></label>
+          <label>层数 <input name="layers" type="number" min="1" max="8" value="2" /></label>
+          <label>推理耗时 ms <input name="evalDelayMs" type="number" min="0" max="2000" value="120" /></label>
+        </div>
+        <label class="check"><input type="checkbox" name="fail" /> 模拟校验和错误（演示发布失败保留旧版）</label>
+        <button class="btn" type="submit">发布</button>
+        <span class="hint" id="publish-hint"></span>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>并行请求</h2>
+      <p class="muted">同时发出多个请求。冷版本会合并为一次真实读取，其余等待同一次加载。</p>
+      <label class="block">输入文本
+        <input id="text" value="模型驻留与卸载" maxlength="200" />
+      </label>
+      <div id="batches" class="batches"></div>
+      <div class="row">
+        <button id="add-batch" class="btn ghost">+ 增加一组</button>
+        <button id="send" class="btn">并行发送</button>
+        <button id="cold-burst" class="btn ghost" title="对每个非驻留版本同时发 3 个请求">冷启动并发 ×3</button>
+      </div>
+      <div id="results" class="results"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>驻留帧 <span class="muted small">LRU 顺序：左侧最早使用</span></h2>
+    <div id="frames" class="frames"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>事件记录</h2>
+      <div class="legend">
+        <span class="tag read">磁盘读取</span>
+        <span class="tag load">加载</span>
+        <span class="tag hit">命中</span>
+        <span class="tag evict">淘汰</span>
+        <span class="tag pressure">容量拒绝</span>
+        <span class="tag publish">发布</span>
+      </div>
+    </div>
+    <ol id="records" class="records"></ol>
+  </section>
+</main>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
